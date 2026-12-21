@@ -421,7 +421,8 @@ void InstrumentFM::command(long cmd, long note, long vel) {
   }
   else if (cmd == 8) adsr.stop();
   else if (cmd == 0) adsr.end();
-}~~~
+}
+~~~
 
 **Vibrato amb l'instrument FM.** Per fer un vibrato de 5 Hz amb la nota La4 cal fm = N2·440 = 5 Hz, és a
 dir, N2 = 0.011364. Amb N1 = 1 (fc = 440 Hz) i ISEMI = 1 semitò, l'índex queda I = 2.541. La freqüència
