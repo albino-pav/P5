@@ -1,0 +1,1 @@
+1	Seno	ADSR_A=0.15; ADSR_D=0.25; ADSR_S=0.5; ADSR_R=0.4; N=40;

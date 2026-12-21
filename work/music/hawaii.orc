@@ -1,0 +1,16 @@
+1	Sampler	ADSR_A=0.001; ADSR_D=0.001; ADSR_S=1; ADSR_R=0.01; file=samples/caja.wav;
+6	Sampler	ADSR_A=0.001; ADSR_D=0.001; ADSR_S=1; ADSR_R=0.01; file=samples/caja.wav;
+2	Sampler	ADSR_A=0.001; ADSR_D=0.001; ADSR_S=1; ADSR_R=0.01; file=samples/bombo.wav;
+5	Sampler	ADSR_A=0.001; ADSR_D=0.001; ADSR_S=1; ADSR_R=0.01; file=samples/bombo.wav;
+3	Sampler	ADSR_A=0.001; ADSR_D=0.001; ADSR_S=1; ADSR_R=0.01; file=samples/charles.wav;
+7	Sampler	ADSR_A=0.001; ADSR_D=0.001; ADSR_S=1; ADSR_R=0.01; file=samples/maraca.wav;
+4	InstrumentFM	N1=1; N2=1.5; I1=0; I2=3; ADSR_A=0.002; ADSR_D=0.6; ADSR_S=0; ADSR_R=0.2;
+8	FicTabla	ADSR_A=0.01; ADSR_D=0.3; ADSR_S=0.6; ADSR_R=0.08; file=samples/ciclo_bajo.wav;
+9	FicTabla	ADSR_A=0.005; ADSR_D=0.3; ADSR_S=0.5; ADSR_R=0.1; file=samples/ciclo_sierra.wav;
+10	InstrumentFM	N1=1; N2=1; I1=0; I2=5; ADSR_A=0.06; ADSR_D=0.1; ADSR_S=0.75; ADSR_R=0.12;
+11	InstrumentFM	N1=1; N2=1; I1=0; I2=5; ADSR_A=0.04; ADSR_D=0.1; ADSR_S=0.8; ADSR_R=0.1;
+16	FicTabla	ADSR_A=0.04; ADSR_D=0.1; ADSR_S=0.8; ADSR_R=0.1; file=samples/ciclo_trompeta.wav;
+12	SenoVibrato	fm=5; I=0.25; ADSR_A=0.06; ADSR_D=0.05; ADSR_S=0.9; ADSR_R=0.1; N=40;
+13	SenoVibrato	fm=5.6; I=0.3; ADSR_A=0.06; ADSR_D=0.05; ADSR_S=0.9; ADSR_R=0.1; N=40;
+14	InstrumentFM	N1=1; N2=1; I1=0; I2=2.5; ADSR_A=0.06; ADSR_D=0.1; ADSR_S=0.8; ADSR_R=0.12;
+15	InstrumentFM	N1=1; N2=1; I1=0; I2=2.5; ADSR_A=0.06; ADSR_D=0.1; ADSR_S=0.8; ADSR_R=0.12;

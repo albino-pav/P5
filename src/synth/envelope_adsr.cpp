@@ -59,6 +59,7 @@ namespace upc {
       attack[n] = value;
       value += step;
     }
+    value = 1.0;  // el bucle del ataque deja value = 1+step
     step = (1.0-a_sustain)/(n_decay-1);
     for (; n < n_pressed; ++n) {
       attack[n] = value;

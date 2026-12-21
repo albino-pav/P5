@@ -1,6 +1,8 @@
 #include <iostream>
 #include "tremolo.h"
 #include "vibrato.h"
+#include "distorsion.h"
+#include "eco.h"
 
 /*
   For each new effect:
@@ -20,6 +22,12 @@ namespace upc {
     }
 	else if (name == "Vibrato") {
       pEffect = (Effect *) new Vibrato(parameters);
+    }
+    else if (name == "Distorsion") {
+      pEffect = (Effect *) new Distorsion(parameters);
+    }
+    else if (name == "Eco") {
+      pEffect = (Effect *) new Eco(parameters);
     }
     return pEffect;
   }

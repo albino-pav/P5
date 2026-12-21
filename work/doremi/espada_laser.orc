@@ -1,0 +1,1 @@
+1	InstrumentFM	N1=0.5; N2=1.005; I1=3; I2=3; ADSR_A=0.1; ADSR_D=0.1; ADSR_S=0.9; ADSR_R=0.3;

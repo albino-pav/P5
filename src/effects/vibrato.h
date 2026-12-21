@@ -8,14 +8,14 @@
 namespace upc {
   class Vibrato: public upc::Effect {
     private:
-      long double fase_mod, inc_fase_mod;
-      long double fase_sen, inc_fase_sen;
-	  std::vector<float> buffer;
-	  float	fm, I;
+      double fase_mod, inc_fase_mod;
+      std::vector<float> buffer;   // línea de retardo circular con las últimas muestras de entrada
+      unsigned int pos;            // posición de escritura en el buffer
+      float fm, I, dmax;
     public:
       Vibrato(const std::string &param = "");
-	  void operator()(std::vector<float> &x);
-	  void command(unsigned int);
+      void operator()(std::vector<float> &x);
+      void command(unsigned int);
   };
 }
 

@@ -37,6 +37,9 @@ InstrumentDumb::InstrumentDumb(const std::string &param)
 void InstrumentDumb::command(long cmd, long note, long vel) {
   if (cmd == 9) {		//'Key' pressed: attack begins
     bActive = true;
+    float f0=440.0 * pow(2.0, (note-69)/12.0); //frequency of the note
+    this->step = f0 / SamplingRate * tbl.size(); //step to advance in the table
+    this->phase=0;
     adsr.start();
     index = 0;
 	A = vel / 127.;
