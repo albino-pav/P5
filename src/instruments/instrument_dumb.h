@@ -12,6 +12,7 @@ namespace upc {
     unsigned int index;
     float phase;
     float	step;
+    float A;
     std::vector<float> tbl;
   public:
     InstrumentDumb(const std::string &param = "");

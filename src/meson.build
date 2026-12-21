@@ -3,6 +3,11 @@
 sources = [
 	'instruments/instrument.cpp',
 	'instruments/instrument_dumb.cpp',
+	'instruments/seno.cpp',
+	'instruments/fictabla.cpp',
+	'instruments/sampler.cpp',
+	'instruments/seno_vibrato.cpp',
+	'instruments/instrument_fm.cpp',
 	'synth/envelope_adsr.cpp',
 	'synth/midi_score.cpp',
 	'synth/multinote_instr.cpp',
@@ -11,6 +16,8 @@ sources = [
 	'effects/effect.cpp',
 	'effects/tremolo.cpp',
 	'effects/vibrato.cpp',
+	'effects/distorsion.cpp',
+	'effects/eco.cpp',
 ]
 
 executable(

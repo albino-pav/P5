@@ -27,7 +27,8 @@ los ficheros entregados deberán estar en condiciones de ser ejecutados con sól
 > ~~~
 >
 > Instruments nous (a `src/instruments/`): `Seno`, `FicTabla`, `Sampler`, `SenoVibrato` i
-> `InstrumentFM`. Efecte nou (a `src/effects/`): `Distorsion`. Tots s'han afegit a
+> `InstrumentFM`. Efectes nous (a `src/effects/`): `Distorsion` i `Eco`. També s'ha refet el `Vibrato`
+> perquè faci servir un búfer (línia de retard). Tots s'han afegit a
 > `instrument.cpp`/`effect.cpp` i a `src/meson.build`.
 
 #### Tasques prèvies (apartat 2.2 de l'enunciat)
@@ -53,6 +54,8 @@ En fer les gràfiques vaig trobar dues coses que convé saber:
 2. **El trémolo del repositori no és el de l'enunciat:** `tremolo.cpp` fa
    `x *= ((2 - A) + A·sin(fase)) / 2`, que oscil·la entre 1 i 1-A (no entre 1 i 1-2A). Les gràfiques
    d'aquesta memòria es basen en el codi real.
+3. **El vibrato del repositori feia petits salts:** quan se li acabaven les mostres del búfer, extrapolava,
+   i a l'espectrograma s'hi veia un clic. S'ha refet amb una línia de retard (vegeu l'apartat d'efectes).
 
 A modo de memoria de la práctica, complete, en este mismo documento y usando el formato *markdown*, los
 ejercicios indicados.
@@ -222,8 +225,9 @@ de sortida. Aquest pas no és enter, i per això:
 - el valor de cada mostra s'obté per **interpolació lineal** entre `tbl[floor(index)]` i la mostra següent,
   tenint en compte que la següent de l'última és la primera (`(i0+1) % N`).
 
-A la gràfica, amb una taula petita (N = 16) i una nota La5 (880 Hz, pas 0.319): els cercles taronja són
-els valors de la taula, situats on cauen en el temps, i els punts blaus són les mostres generades. Com que
+A la gràfica, amb una taula petita (N = 16) i una nota La5 (880 Hz, pas 0.319), es mostra **un sol
+període**, començant al màxim de la taula (k = 4). Els cercles taronja són els valors de la taula, situats
+on cauen en el temps, i els punts blaus són les mostres generades. Com que
 el pas és més petit que 1, entre cada dos valors de la taula surten unes 3 mostres interpolades, i totes
 cauen sobre el sinus ideal.
 
@@ -313,20 +317,46 @@ del repositori l'envolvent va d'1 a 1-A = 0.75.
 
 ![Trémolo](img/tremolo.png)
 
-**Vibrato** (I = 1 semitò, fm = 5 Hz). Es mostra la freqüència instantània mesurada (derivada de la fase
-de la senyal analítica). fm és el nombre d'oscil·lacions de la freqüència per segon (període 0.2 s). I és la
-**baixada màxima** del pitch en semitons: el mínim és f0·2^(-1/12) = 415.3 Hz. Com que la moduladora és
-simètrica en escala lineal, la pujada màxima és la mateixa en Hz (464.7 Hz), que és una mica menys d'un
-semitò.
+**Vibrato** (I = 1 semitò, fm = 2 Hz, nota La5 de 880 Hz). Per veure bé si la freqüència puja o baixa,
+la gràfica és un **espectrograma**: la franja brillant és la freqüència de la nota en cada instant. fm és el
+nombre d'oscil·lacions per segon (període 1/fm = 0.5 s). I és la **baixada màxima** del pitch en semitons:
+el mínim és f0·2^(-1/12) = 830.6 Hz. Com que la moduladora és simètrica en escala lineal, la pujada màxima
+és la mateixa en Hz (929.4 Hz). Les línies discontínues són els valors teòrics.
 
 ![Vibrato](img/vibrato.png)
+
+**Per què cal un búfer.** El vibrato canvia el pitch llegint la senyal d'entrada més de pressa o més a poc a
+poc del que arriba: quan el pitch baixa, la sortida va més lenta que l'entrada, i les mostres que encara no
+s'han llegit s'han de guardar en algun lloc. Per això `vibrato.cpp` fa servir una **línia de retard**
+circular: y[n] = x[n - d(n)], amb d(n) = I/ω·(1 - cos(ω n)) ≥ 0 i ω = 2π fm/fs. El ritme de lectura és
+1 - d'(n) = 1 - I·sin(ω n), que és el vibrato que volem, i com que el retard mai és negatiu el sistema és
+causal (no necessita mostres futures). El retard màxim és 2I/ω mostres (394 per a la gràfica), que és la
+mida del búfer. Les mostres que no cauen sobre una posició entera s'interpolen linealment:
+
+~~~cpp
+void Vibrato::operator()(std::vector<float> &x) {
+  const unsigned int L = buffer.size();
+  for (unsigned int i = 0; i < x.size(); i++) {
+    buffer[pos] = x[i];
+    float d = I / inc_fase_mod * (1 - cos(fase_mod));
+    // leemos d muestras atrás, con interpolación lineal entre las dos más cercanas
+    float r = pos + L - d;
+    unsigned int k = (unsigned int) r;
+    float frac = r - k;
+    x[i] = (1 - frac) * buffer[k % L] + frac * buffer[(k + 1) % L];
+    if (++pos == L) pos = 0;
+    fase_mod += inc_fase_mod;
+    if (fase_mod > 2 * M_PI) fase_mod -= 2 * M_PI;
+  }
+}
+~~~
 
 Amb valors "d'una altra criatura" (fm = 2000 Hz, I = 24, `doremi_fm.wav`) ja no se sent cap vibrato:
 apareixen bandes laterals a f0 ± k·2000 Hz i el timbre canvia completament. És la síntesi FM (PM).
 
 A l'escala `doremi_efectos.sco` el trémolo s'aplica a Re-Mi-Fa i el vibrato a Sol-La-Si. Les ordres
-d'encendre i apagar els efectes s'han posat als silencis entre notes: si el vibrato s'apaga mentre sona
-una nota se sent un clic, perquè `Vibrato::command(0)` buida el búfer de cop.
+d'encendre i apagar els efectes s'han posat als silencis entre notes (en encendre'l, el búfer es buida i el
+retard torna a 0).
 
 **Efecte propi: distorsió (`Distorsion`).** Simula un pedal d'*overdrive*: saturació suau amb tangent
 hiperbòlica, normalitzada perquè un senyal d'amplitud 1 continuï valent 1, i un recort dur opcional:
@@ -424,10 +454,11 @@ void InstrumentFM::command(long cmd, long note, long vel) {
 }
 ~~~
 
-**Vibrato amb l'instrument FM.** Per fer un vibrato de 5 Hz amb la nota La4 cal fm = N2·440 = 5 Hz, és a
-dir, N2 = 0.011364. Amb N1 = 1 (fc = 440 Hz) i ISEMI = 1 semitò, l'índex queda I = 2.541. La freqüència
-instantània és fc + I·fm·cos(2π fm t): oscil·la entre 427.3 i 452.7 Hz (exactament 1 semitò de
-l'una a l'altra), amb període 1/fm = 0.2 s. La corba mesurada coincideix amb la teòrica.
+**Vibrato amb l'instrument FM.** Per fer un vibrato de 2 Hz amb la nota La5 cal fm = N2·880 = 2 Hz, és a
+dir, N2 = 0.0022727. Amb N1 = 1 (fc = 880 Hz) i ISEMI = 1 semitò, l'índex queda I = 12.70. La freqüència
+instantània és fc + I·fm·cos(2π fm t): oscil·la entre 854.6 i 905.4 Hz (exactament 1 semitò de
+l'una a l'altra), amb període 1/fm = 0.5 s. A l'espectrograma es veu com la freqüència puja i baixa, i com
+segueix les línies teòriques.
 
 ![Vibrato FM](img/fm_vibrato.png)
 
@@ -518,14 +549,50 @@ de su agrado o composición. Se valorará la riqueza instrumental, su modelado y
 
 ~~~sh
 cd work/music
-synth -b 163 -g 0.16 -e hawaii_efectos.orc hawaii.orc hawaii.sco hawaii.wav
+synth -b 163 -g 0.14 -e hawaii_efectos.orc hawaii.orc hawaii.sco hawaii.wav
 ~~~
 
 `hawaii.sco` és l'original amb dues línies inicials que activen la distorsió (canal 9) i el vibrato
 (canal 10). La durada obtinguda (108.5 s) coincideix amb la del `samples/Hawaii5-0.wav` de referència.
 
+**Resposta: Political Science (Randy Newman)** (`work/music/political_science.*`, 132 bpm). Un fragment
+curt (un compàs d'introducció i 16 compassos) amb l'estil de piano de vodevil de la cançó: baix *oom-pah*
+(fonamental i quinta) i acords curts a contratemps. La partitura no ve de cap MIDI: l'escriu
+`work/scripts/political_science.py`, i és una transcripció aproximada feta a mà.
+
+| Canal | Paper | Instrument | Efecte |
+|---|---|---|---|
+| 1 | melodia | `InstrumentFM` piano (N1 = N2 = 1, índex de 2.5 a 0.3) | **Eco** (nou) |
+| 2 | baix *oom* | `FicTabla` baix | — |
+| 3 | acords *pah* | `FicTabla` piano (`ciclo_piano.wav`) | Trémolo |
+| 4, 5, 6 | bombo, charles, plateret | `Sampler` | — |
+
+**Efecte nou: eco (`Eco`).** Repeteix el so cada `delay` segons, cada vegada `g` vegades més fluix:
+y[n] = x[n] + g·y[n-D], amb D = delay·fs. També fa servir una línia de retard circular (de D mostres) on
+es guarda la sortida passada. `mix` barreja el so original i l'eco. A la cançó, `delay = 0.227 s` és mitja
+negra a 132 bpm, de manera que els ecos cauen a temps amb la música. Amb g < 1 l'eco sempre s'apaga
+(per seguretat, si g ≥ 1 es limita a 0.9).
+
+~~~cpp
+void Eco::operator()(std::vector<float> &x) {
+  for (unsigned int i = 0; i < x.size(); i++) {
+    float y = x[i] + g * buffer[pos];
+    buffer[pos] = y;
+    if (++pos == buffer.size()) pos = 0;
+    x[i] += mix * (y - x[i]);
+  }
+}
+~~~
+
+~~~sh
+cd work
+python3 scripts/political_science.py      # escriu music/political_science.sco
+cd music
+synth -b 132 -g 0.25 -e political_science_efectos.orc political_science.orc political_science.sco political_science.wav
+~~~
+
 Totes les senyals s'han revisat (pic, nombre de mostres saturades i transitoris d'alta freqüència):
-cap fitxer satura i les cançons tenen el pic a uns -2.6 dBFS.
+cap fitxer satura i les cançons tenen el pic a uns -3 dBFS.
 
 > NOTA:
 >
