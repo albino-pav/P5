@@ -36,7 +36,7 @@ def flecha_h(ax, x0, x1, y, txt, c=ROJO):
 
 
 def flecha_v(ax, x, y0, y1, txt, c=VERDE):
-    ax.annotate('', (x, y0), (x, y1), arrowprops=dict(arrowstyle='<->', color=c, lw=1.5))
+    ax.annotate('', (x, y1), (x, y0), arrowprops=dict(arrowstyle='->', color=c, lw=2.5, mutation_scale=20))
     ax.text(x + .02, (y0 + y1) / 2, txt, color=c, ha='left', va='center')
 
 
@@ -67,8 +67,7 @@ flecha_h(ax, 0, .15, 1.12, ''); ax.text(.075, 1.15, 'A=0.15 s', color=ROJO, ha='
 flecha_h(ax, .15, .4, 1.12, 'D = 0.25 s')
 flecha_h(ax, 1.5, 1.9, 1.12, 'R = 0.4 s')
 for v in (.15, .4, 1.9): ax.axvline(v, color=ROJO, ls=':', lw=.8)
-ax.axhline(.5, color=ROJO, ls='--', lw=.8)
-flecha_v(ax, 1.0, 0, .5, 'manteniment\nS = 0.5')
+flecha_v(ax, 1.0, 0, .5, 'manteniment\nS = 0.5 (amplitud)')
 ax.legend(loc='lower right', fontsize=8)
 guarda(fig, 'adsr_generica.png')
 
@@ -85,7 +84,7 @@ guarda(fig, 'adsr_percusiva.png')
 fig, ax = plt.subplots(figsize=(9, 4))
 plot_adsr(ax, 'adsr/plana.wav', 1.5, 'Plana, tipus corda fregada (A=60 ms, D=10 ms, S=1, R=80 ms)')
 flecha_h(ax, 0, .06, 1.12, 'A = 60 ms'); flecha_h(ax, 1.5, 1.58, 1.12, 'R = 80 ms')
-flecha_v(ax, .75, 0, 1, 'manteniment\nS = 1\n(sense sobrecàrrega)')
+flecha_v(ax, .75, 0, 1, 'manteniment\nS = 1 (amplitud,\nsense sobrecàrrega)')
 ax.legend(loc='lower right', fontsize=8)
 guarda(fig, 'adsr_plana.png')
 
