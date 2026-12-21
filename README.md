@@ -267,7 +267,7 @@ void FicTabla::command(long cmd, long note, long vel) {
 El `Sampler` reprodueix la gravació sencera una sola vegada, sense dependre del pitch ni del NoteOff (per a
 percussions). El seu `command()`:
 
-~~~cpp
+```cpp
 void Sampler::command(long cmd, long note, long vel) {
   if (cmd == 9) {
     bActive = true;
@@ -276,7 +276,7 @@ void Sampler::command(long cmd, long note, long vel) {
     A = vel / 127.;
   }
   // NoteOff (8) y EndNote (0) no tienen efecto: la nota acaba con la tabla.
-}~~~
+}```
 
 i a `synthesize()`, quan s'arriba al final de la taula, s'omple el bloc amb zeros i es crida `adsr.end()`.
 
@@ -298,13 +298,13 @@ plateret a partir de sinus amb escombrat de freqüència i soroll filtrat). Són
 **Resposta.** Fitxers a `work/efectos/`. En tots dos casos s'aplica l'efecte a un sinus de 440 Hz d'1 s
 d'un instrument `Seno` amb envolvent plana (`seno_plano.orc`), per veure només l'efecte.
 
-~~~sh
+```sh
 cd work/efectos
 synth -e efectos.orc seno_plano.orc tremolo.sco tremolo.wav
 synth -e efectos.orc seno_plano.orc vibrato.sco vibrato.wav
 synth -e efectos.orc seno.orc doremi_efectos.sco doremi_efectos.wav   # escala amb trémolo i vibrato
 synth -e efectos.orc seno.orc doremi_fm.sco doremi_fm.wav             # vibrato fm=2000 Hz, I=24
-~~~
+```
 
 **Trémolo** (A = 0.25, fm = 4 Hz). La freqüència de modulació és el nombre d'oscil·lacions del volum per
 segon: el període de l'envolvent és 1/fm = 0.25 s. La profunditat A és l'excursió de l'amplitud: amb el codi
