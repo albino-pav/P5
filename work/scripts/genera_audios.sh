@@ -16,6 +16,7 @@ synth fictabla.orc ../doremi.sco doremi_fictabla.wav
 cd ../efectos
 synth -e efectos.orc seno_plano.orc tremolo.sco tremolo.wav
 synth -e efectos.orc seno_plano.orc vibrato.sco vibrato.wav
+synth -e efectos.orc seno_plano.orc vibrato_grafica.sco vibrato_grafica.wav   # per a la gràfica
 synth -e efectos.orc seno.orc doremi_efectos.sco doremi_efectos.wav
 synth -e efectos.orc seno.orc doremi_fm.sco doremi_fm.wav
 cd ../ejemplos
@@ -25,6 +26,7 @@ synth guitarra.orc ../doremi.sco doremi_sin_distorsion.wav
 synth -e distorsion.orc guitarra.orc doremi_distorsion.sco doremi_distorsion.wav
 cd ../fm
 synth vibrato_fm.orc nota.sco vibrato_fm.wav
+synth vibrato_fm_grafica.orc nota_grafica.sco vibrato_fm_grafica.wav   # per a la gràfica
 cd ../doremi
 synth clarinete.orc doremi.sco clarinete.wav
 synth -g 0.25 campana.orc doremi_largo.sco campana.wav

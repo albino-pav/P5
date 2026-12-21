@@ -307,6 +307,7 @@ d'un instrument `Seno` amb envolvent plana (`seno_plano.orc`), per veure només 
 cd work/efectos
 synth -e efectos.orc seno_plano.orc tremolo.sco tremolo.wav
 synth -e efectos.orc seno_plano.orc vibrato.sco vibrato.wav
+synth -e efectos.orc seno_plano.orc vibrato_grafica.sco vibrato_grafica.wav
 synth -e efectos.orc seno.orc doremi_efectos.sco doremi_efectos.wav   # escala amb trémolo i vibrato
 synth -e efectos.orc seno.orc doremi_fm.sco doremi_fm.wav             # vibrato fm=2000 Hz, I=24
 ~~~
@@ -317,11 +318,14 @@ del repositori l'envolvent va d'1 a 1-A = 0.75.
 
 ![Trémolo](img/tremolo.png)
 
-**Vibrato** (I = 1 semitò, fm = 2 Hz, nota La5 de 880 Hz). Per veure bé si la freqüència puja o baixa,
-la gràfica és un **espectrograma**: la franja brillant és la freqüència de la nota en cada instant. fm és el
-nombre d'oscil·lacions per segon (període 1/fm = 0.5 s). I és la **baixada màxima** del pitch en semitons:
-el mínim és f0·2^(-1/12) = 830.6 Hz. Com que la moduladora és simètrica en escala lineal, la pujada màxima
-és la mateixa en Hz (929.4 Hz). Les línies discontínues són els valors teòrics.
+**Vibrato.** L'àudio d'exemple (`vibrato.wav`) és un La5 amb I = 1 semitò i fm = 2 Hz. Per a la gràfica
+(`vibrato_grafica.wav`), en canvi, s'ha fet servir una nota greu (La2, 110 Hz) i un vibrato exagerat
+(I = 4 semitons, fm = 2 Hz), perquè en una gràfica temps-amplitud es puguin veure les oscil·lacions una a una.
+A dalt hi ha un període sencer del vibrato (1/fm = 0.5 s), amb la freqüència instantània teòrica en vermell:
+quan la freqüència puja, les oscil·lacions s'apropen, i quan baixa, s'allunyen. A baix, les dues ampliacions
+mostren el període del senyal T = 1/f al màxim (132.7 Hz, T = 7.5 ms) i al mínim (87.3 Hz, T = 11.5 ms).
+I és la **baixada màxima** en semitons: el mínim és f0·2^(-4/12) = 87.3 Hz i, com que la moduladora és
+simètrica en escala lineal, la pujada màxima és la mateixa en Hz (132.7 Hz).
 
 ![Vibrato](img/vibrato.png)
 
@@ -330,7 +334,7 @@ poc del que arriba: quan el pitch baixa, la sortida va més lenta que l'entrada,
 s'han llegit s'han de guardar en algun lloc. Per això `vibrato.cpp` fa servir una **línia de retard**
 circular: y[n] = x[n - d(n)], amb d(n) = I/ω·(1 - cos(ω n)) ≥ 0 i ω = 2π fm/fs. El ritme de lectura és
 1 - d'(n) = 1 - I·sin(ω n), que és el vibrato que volem, i com que el retard mai és negatiu el sistema és
-causal (no necessita mostres futures). El retard màxim és 2I/ω mostres (394 per a la gràfica), que és la
+causal (no necessita mostres futures). El retard màxim és 2I/ω mostres (394 per al La5 amb I = 1 semitò), que és la
 mida del búfer. Les mostres que no cauen sobre una posició entera s'interpolen linealment:
 
 ~~~cpp
@@ -454,16 +458,19 @@ void InstrumentFM::command(long cmd, long note, long vel) {
 }
 ~~~
 
-**Vibrato amb l'instrument FM.** Per fer un vibrato de 2 Hz amb la nota La5 cal fm = N2·880 = 2 Hz, és a
-dir, N2 = 0.0022727. Amb N1 = 1 (fc = 880 Hz) i ISEMI = 1 semitò, l'índex queda I = 12.70. La freqüència
-instantània és fc + I·fm·cos(2π fm t): oscil·la entre 854.6 i 905.4 Hz (exactament 1 semitò de
-l'una a l'altra), amb període 1/fm = 0.5 s. A l'espectrograma es veu com la freqüència puja i baixa, i com
-segueix les línies teòriques.
+**Vibrato amb l'instrument FM.** Per fer un vibrato de fm = 2 Hz amb una nota de f0 = 110 Hz cal
+N2 = 2/110 = 0.0181818. Amb N1 = 1 (fc = 110 Hz) i ISEMI = 8 semitons, l'índex queda I = 12.49. La freqüència
+instantània és fc + I·fm·cos(2π fm t): oscil·la entre 85.0 i 135.0 Hz (8 semitons de l'una a l'altra), amb
+període 1/fm = 0.5 s. Igual que abans, a la gràfica temps-amplitud es veu com les oscil·lacions s'apropen
+quan la freqüència és alta i s'allunyen quan és baixa (fitxers `work/fm/vibrato_fm_grafica.*`; el
+`vibrato_fm.wav` és un vibrato més suau, d'1 semitò, sobre un La5).
 
 ![Vibrato FM](img/fm_vibrato.png)
 
 ~~~sh
-cd work/fm && synth vibrato_fm.orc nota.sco vibrato_fm.wav
+cd work/fm
+synth vibrato_fm.orc nota.sco vibrato_fm.wav
+synth vibrato_fm_grafica.orc nota_grafica.sco vibrato_fm_grafica.wav
 ~~~
 
 **Clarinet i campana** (paràmetres del treball de Chowning):

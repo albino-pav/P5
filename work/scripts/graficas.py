@@ -164,17 +164,52 @@ def vibrato_plot(f, titulo, finst, f0, periodo, nombre, t_puja, t_baixa):
     guarda(fig, nombre)
 
 
+def vibrato_temps(f, titulo, finst, t0, periodo, t_alta, t_baixa, nombre, t_puja, t_baixa_txt):
+    """Gráfica tiempo-amplitud: un periodo de vibrato y dos ampliaciones (frecuencia alta y baja)."""
+    fs, x = lee(f); x = x / np.abs(x).max()
+    t = np.arange(len(x)) / fs
+    fig = plt.figure(figsize=(10, 7))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.2, 1])
+    ax = fig.add_subplot(gs[0, :])
+    sel = (t >= t0) & (t <= t0 + periodo)
+    ax.plot(t[sel], x[sel], color=AZUL, lw=.8)
+    ax.set(title=titulo, xlabel='t [s]', ylabel='amplitud', ylim=(-1.75, 1.9), xlim=(t0, t0 + periodo))
+    ax2 = ax.twinx()
+    ax2.plot(t[sel], finst(t[sel]), color=ROJO, lw=2)
+    ax2.set_ylabel('freqüència instantània [Hz]', color=ROJO); ax2.tick_params(axis='y', colors=ROJO)
+    fa, fb = finst(t_alta), finst(t_baixa)
+    lo, hi = fb - (fa - fb) * 1.2, fa + (fa - fb) * .6
+    ax2.set_ylim(lo, hi); ax2.grid(False)
+    for tc, txt, c in ((t_alta, f'oscil·lacions juntes\nf màx = {fa:.1f} Hz', VERDE),
+                       (t_baixa, f'oscil·lacions separades\nf mín = {fb:.1f} Hz', '#8e44ad')):
+        ax.axvspan(tc - .0125, tc + .0125, color=c, alpha=.15)
+        ax.text(tc, 1.25, txt, color=c, ha='center', va='bottom', fontsize=9)
+    for tc, txt in ((t_puja, 'la freqüència puja:\noscil·lacions cada cop més juntes'),
+                    (t_baixa_txt, 'la freqüència baixa:\noscil·lacions cada cop més separades')):
+        ax.text(tc, -1.2, txt, ha='center', va='top', color=ROJO, fontsize=8.5)
+    for k, (tc, c, nom) in enumerate(((t_alta, VERDE, 'freqüència alta'), (t_baixa, '#8e44ad', 'freqüència baixa'))):
+        axz = fig.add_subplot(gs[1, k])
+        s2 = (t >= tc - .0125) & (t <= tc + .0125)
+        axz.plot((t[s2] - tc) * 1000, x[s2], color=c, lw=1.5)
+        fc_ = finst(tc); T = 1000 / fc_
+        axz.annotate('', (-T / 2, 1.15), (T / 2, 1.15), arrowprops=dict(arrowstyle='<->', color=c))
+        axz.text(0, 1.2, f'T = 1/f = {T:.1f} ms', color=c, ha='center', va='bottom')
+        axz.set(title=f'Ampliació a t = {tc} s ({nom}, {fc_:.1f} Hz)', xlabel='t - t0 [ms]', ylim=(-1.2, 1.6), xlim=(-12.5, 12.5))
+    guarda(fig, nombre)
+
+
 # Vibrato (efecto): la salida lee la entrada a ritmo 1 - I_lin sin(2 pi fm t)
-I_lin = 1 - 2 ** (-1 / 12)
-vibrato_plot('efectos/vibrato.wav',
-             f'Vibrato (efecte amb búfer): I = 1 semitò, fm = 2 Hz, nota La5 (I_lin = 1-2^(-1/12) = {I_lin:.4f})',
-             lambda t: 880 * (1 - I_lin * np.sin(2 * np.pi * 2 * t)), 880, 0.5, 'vibrato.png', .75, 1.25)
+# Para que se vea en el tiempo: nota grave (La2, 110 Hz), vibrato exagerado (I = 4 semitonos) y lento (fm = 2 Hz)
+I_lin = 1 - 2 ** (-4 / 12)
+vibrato_temps('efectos/vibrato_grafica.wav',
+              f'Vibrato (efecte amb búfer): La2 = 110 Hz, I = 4 semitons, fm = 2 Hz → període del vibrato 1/fm = 0.5 s',
+              lambda t: 110 * (1 - I_lin * np.sin(2 * np.pi * 2 * t)), .5, .5, .875, .625, 'vibrato.png', .75, .94)
 
 # Vibrato con InstrumentFM: f(t) = fc + I fm cos(2 pi fm t)
-fm = 0.0022727 * 880; r = 2 ** (1 / 12); I = (880 / fm) * (r - 1) / (r + 1)
-vibrato_plot('fm/vibrato_fm.wav',
-             f'Vibrato amb InstrumentFM: N1 = 1, N2 = 0.0022727 (fm = 2 Hz), ISEMI = 1 → I = {I:.2f}',
-             lambda t: 880 + I * fm * np.cos(2 * np.pi * fm * t), 880, 0.5, 'fm_vibrato.png', .875, 1.125)
+fm = 0.0181818 * 110; r = 2 ** (8 / 12); I = (110 / fm) * (r - 1) / (r + 1)
+vibrato_temps('fm/vibrato_fm_grafica.wav',
+              f'Vibrato amb InstrumentFM: N1 = 1, N2 = 0.0181818 (fm = 2 Hz), ISEMI = 8 → I = {I:.2f}, f0 = 110 Hz',
+              lambda t: 110 + I * fm * np.cos(2 * np.pi * fm * t), .375, .5, .5, .75, 'fm_vibrato.png', .81, .625)
 
 # --- Distorsión ---
 fs, x = lee('ejemplos/nota_distorsion.wav'); x = x / np.abs(x).max()
