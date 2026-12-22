@@ -1,0 +1,2 @@
+1	SenoFM	N1=1; N2=1; I=3; I_peak=10; ADSR_A=0.012; ADSR_D=0.3; ADSR_S=0.45; ADSR_R=0.14;
+2	SenoFM	N1=1; N2=2; I=3; I_peak=6; ADSR_A=0.015; ADSR_D=0.2; ADSR_S=0.5; ADSR_R=0.12;

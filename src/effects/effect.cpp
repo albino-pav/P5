@@ -1,6 +1,8 @@
 #include <iostream>
 #include "tremolo.h"
 #include "vibrato.h"
+#include "distorsion.h"
+#include "delay_mod.h"
 
 /*
   For each new effect:
@@ -20,6 +22,15 @@ namespace upc {
     }
 	else if (name == "Vibrato") {
       pEffect = (Effect *) new Vibrato(parameters);
+    }
+    else if (name == "Distorsion") {
+        pEffect = (Effect *) new Distorsion(parameters);
+    }
+    else if (name == "Chorus") {
+        pEffect = new DelayMod(parameters, false);
+    }
+    else if (name == "Flanger") {
+        pEffect = new DelayMod(parameters, true);
     }
     return pEffect;
   }
